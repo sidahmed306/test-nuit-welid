@@ -54,13 +54,19 @@ TEMPLATES = [{
     ]},
 }]
 
-# Base de données : Postgres (Neon) si DATABASE_URL existe, sinon SQLite en local
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=0,
-    )
-}
+# Base de données : Neon (DATABASE_URL ou POSTGRES_URL) sur Vercel, SQLite en local
+_db_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+if _db_url:
+    DATABASES = {
+        "default": dj_database_url.parse(_db_url, conn_max_age=0, ssl_require=True)
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 # Fichiers statiques (servis par WhiteNoise, sans collectstatic)
 STATIC_URL = 'static/'
