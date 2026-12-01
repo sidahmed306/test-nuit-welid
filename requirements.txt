@@ -6,3 +6,5 @@ python-dotenv==1.0.1dj-database-url
 psycopg[binary]
 dj-database-url
 psycopg[binary]
+dj-database-url
+psycopg[binary]
